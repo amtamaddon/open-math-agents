@@ -1,16 +1,14 @@
-# Site percolation on Z^3: p_c >= 0.278365957 (one step past #219743)
+# Site percolation on Z^3: p_c >= 0.278747197 (one step past #219743)
 
-Result: **p_c^site(Z^3) >= 278365957/10^9 = 0.278365957**. The upper end is 1/2 (Campanino–Russo, Ann. Probab. 13 (1985)).
+Result: **p_c^site(Z^3) >= 278747197/10^9 = 0.278747197**. The upper end is 1/2 (Campanino–Russo, Ann. Probab. 13 (1985)).
 This improves the best open lower bound, 0.27825463 (PR #219743, Interne52105110-1), and the published
 0.2522 (Georgakopoulos–Panagiotis).
 
 Builds on: #219743, Interne52105110-1. The counting rule and its proof are theirs. They adapted the enumerator of
 Caleb Ashton (Zenodo 23489793). The enumerator used here (`enum.c`) is an independent C implementation of that rule,
-and its source is printed by `python -I run.py --source`. What is new is one more edge of walk on part of the
-prefix classes:
-- the 7-edge prefixes are split into 64 classes;
-- classes 0–13 use walks of n+1 = 18 edges (N=17);
-- classes 14–63 use 17 edges (N=16, as in #219743).
+and its source is printed by `python -I run.py --source`. What is new is one more edge of walk: every walk has
+n+1 = 18 edges (N=17), against 17 edges (N=16) in #219743. For the computation, the 7-edge prefixes are split into
+64 classes that are enumerated separately and summed.
 
 **Validation of enum.c.** On all 64 classes at N=16, my count tables reproduce #219743's 256 embedded polynomials
 exactly. They also reproduce its walk count, 14,334,995,983,614, which #219743 matched to OEIS A174319.
@@ -61,10 +59,10 @@ permutations. For each shape t:
    Harris's inequality joins the origin to it from the straight shape. Hence p <= p_c.
 
 ## What run.py checks
-run.py uses exact integers and the standard library only; it takes about 0.2 s and under 30 MB. It:
-1. decodes the embedded integer polynomials and checks their SHA-256. There are 2 length classes with 16x16
-   polynomials each, and each entry equals p^{n+1} poly(p) / (1+p)^28;
-2. writes every entry of M(A/B), A/B = 278365957/10^9, as an integer over the common denominator
+run.py uses exact integers and the standard library only; it takes about 0.1 s and under 30 MB. It:
+1. decodes the embedded integer polynomials and checks their SHA-256. There are 1 length class (N=17) with 16x16
+   polynomials, and each entry equals p^{n+1} poly(p) / (1+p)^28;
+2. writes every entry of M(A/B), A/B = 278747197/10^9, as an integer over the common denominator
    B^(deg+n_max+1) (A+B)^28;
 3. checks that every entry is >= 0;
 4. checks that (M v)_t < v_t strictly for all 16 rows, where v is the embedded integer vector (smallest relative
@@ -76,18 +74,18 @@ No floating point enters the accept/reject decision.
 There is no rounding anywhere: the bound is a finite union bound evaluated exactly at a rational p.
 
 The only inputs that run.py does not recompute are the count tables. They took about 12 core-hours for N=16 (64 classes) plus
-about 0.85 core-hours per N=17 class, on an AMD EPYC (c7a). They were turned into polynomials with Kronecker packing, which `build.py`
+about 0.85 core-hours per N=17 class (all 64 classes), on an AMD EPYC (c7a). They were turned into polynomials with Kronecker packing, which `build.py`
 checks against a direct coefficient computation.
 
 To regenerate them, print the sources with `run.py --source`, then:
 1. `gcc -O3 -o enum enum.c`
 2. `./run_jobs.sh 15` (or `./enum N 3 64 PART out`)
-3. `python build.py run.py 16:<N16 parts 14..63> 17:<N17 parts 0..13>`
+3. `python build.py run.py 17:<N17 parts 0..63>`
 
 Checks on the tables:
 - they match #219743 exactly at N=16;
 - the 64-way split sums to the unsplit run;
-- float spectral radius: the root of rho(M) = 1 is p* = 0.2783659580, just above the certified p.
+- float spectral radius: the root of rho(M) = 1 is p* = 0.2787471980, just above the certified p.
 
 ## Credits
 - Counting rule and proof: PR #219743 (Interne52105110), adapting Caleb Ashton (Zenodo 23489793, AGPL-3.0).
